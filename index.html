@@ -102,7 +102,10 @@ h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
 .type-card b{color:var(--ink);font-weight:600}
 .type-card code{font-family:var(--font-mono);font-size:12.5px}
 /* scope + footer */
-.scope{background:var(--primary-soft);border:1px solid #CFE3DA;border-radius:var(--radius-md);padding:20px 24px;font-size:14.5px;color:var(--ink)}
+.scope{background:var(--primary-soft);border:1px solid #CFE3DA;border-radius:var(--radius-md);padding:20px 24px;font-size:14.5px;color:var(--ink);transition:border-color .3s ease,box-shadow .3s ease}
+.scope.highlight{border-color:var(--primary);box-shadow:0 0 0 3px rgba(27,94,75,.22)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:90;background:var(--ink);color:#fff;font-size:14px;font-weight:500;border-radius:999px;padding:11px 22px;box-shadow:var(--shadow-card);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;max-width:calc(100vw - 36px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{border-top:1px solid var(--border);padding:26px 0 34px;font-size:13px;color:var(--ink-muted);text-align:center}
 /* modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(23,33,30,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
@@ -143,10 +146,10 @@ footer{border-top:1px solid var(--border);padding:26px 0 34px;font-size:13px;col
       <span class="brand-name">松迹碳算<span class="brand-sub">MossLedger</span></span>
     </a>
     <nav class="main-nav" aria-label="主导航">
-      <a href="#scope-note">核心能力</a>
-      <a href="#scope-note">合规流程</a>
-      <a href="#scope-note">方案定价</a>
-      <a href="#scope-note">常见问题</a>
+      <a href="#scope-note" data-nav-preview="核心能力">核心能力</a>
+      <a href="#scope-note" data-nav-preview="合规流程">合规流程</a>
+      <a href="#scope-note" data-nav-preview="方案定价">方案定价</a>
+      <a href="#scope-note" data-nav-preview="常见问题">常见问题</a>
       <a href="#tokens">设计令牌</a>
     </nav>
     <button class="btn btn-primary header-cta" type="button" data-open-modal>预约演示</button>
@@ -155,10 +158,10 @@ footer{border-top:1px solid var(--border);padding:26px 0 34px;font-size:13px;col
     </button>
   </div>
   <div class="mobile-menu" id="mobile-menu">
-    <a href="#scope-note">核心能力</a>
-    <a href="#scope-note">合规流程</a>
-    <a href="#scope-note">方案定价</a>
-    <a href="#scope-note">常见问题</a>
+    <a href="#scope-note" data-nav-preview="核心能力">核心能力</a>
+    <a href="#scope-note" data-nav-preview="合规流程">合规流程</a>
+    <a href="#scope-note" data-nav-preview="方案定价">方案定价</a>
+    <a href="#scope-note" data-nav-preview="常见问题">常见问题</a>
     <a href="#tokens">设计令牌</a>
     <button class="btn btn-primary" type="button" data-open-modal>预约演示</button>
   </div>
@@ -266,6 +269,8 @@ footer{border-top:1px solid var(--border);padding:26px 0 34px;font-size:13px;col
   <div class="container">© 2026 松迹碳算 MossLedger（虚构演示品牌） · 纯原生 HTML/CSS/JS 单文件</div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="modal-backdrop" id="modal-backdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <h3 id="modal-title">预约演示</h3>
@@ -340,6 +345,25 @@ footer{border-top:1px solid var(--border);padding:26px 0 34px;font-size:13px;col
     var cur=tabs[0].getAttribute("aria-selected")==="true"?0:1;
     selectTab(1-cur,false);
     document.getElementById("board").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+
+  /* nav preview toast */
+  var toast=document.getElementById("toast");
+  var scopeNote=document.querySelector("#scope-note .scope");
+  var toastTimer=null,highlightTimer=null;
+  document.querySelectorAll("[data-nav-preview]").forEach(function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      setMenu(false);
+      document.getElementById("scope-note").scrollIntoView({behavior:"smooth",block:"center"});
+      scopeNote.classList.add("highlight");
+      clearTimeout(highlightTimer);
+      highlightTimer=setTimeout(function(){scopeNote.classList.remove("highlight");},1200);
+      toast.textContent="当前为首屏概念预览，「"+a.getAttribute("data-nav-preview")+"」将在完整版中展开";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove("show");},2500);
+    });
   });
 
   /* modal */
